@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinPilot Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-panel">
+        <p class="eyebrow">Finance Command Center</p>
+        <h1>FinPilot</h1>
+        <p class="brand-copy">
+          Track cash flow, study spending patterns, and present decision-ready insights in one polished dashboard.
+        </p>
+      </div>
+
+      <div class="sidebar-card">
+        <label class="field-label" for="roleSelect">Active Role</label>
+        <select id="roleSelect" class="input-control">
+          <option value="viewer">Viewer</option>
+          <option value="admin">Admin</option>
+        </select>
+        <p id="roleDescription" class="hint-text"></p>
+      </div>
+
+      <div class="sidebar-card">
+        <p class="field-label">Quick Actions</p>
+        <div class="quick-actions">
+          <button id="addTransactionBtn" class="action-btn primary">Add Transaction</button>
+          <button id="exportBtn" class="action-btn secondary">Export JSON</button>
+          <button id="resetBtn" class="action-btn ghost">Reset Sample Data</button>
+          <button id="themeToggle" class="action-btn ghost">Toggle Theme</button>
+        </div>
+      </div>
+
+      <div class="sidebar-card stat-note">
+        <p class="field-label">Focus Note</p>
+        <p id="financeHealthNote">
+          Income and expenses are balanced, but category concentration can still reveal risk.
+        </p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Dashboard Overview</p>
+          <h2>Financial performance at a glance</h2>
+        </div>
+        <div class="topbar-meta">
+          <div class="status-pill">
+            <span class="status-dot"></span>
+            <span>Live Demo Data</span>
+          </div>
+          <p id="lastUpdated" class="timestamp"></p>
+        </div>
+      </header>
+
+      <section class="summary-grid" aria-label="Summary cards">
+        <article class="summary-card balance-card">
+          <p>Total Balance</p>
+          <h3 id="totalBalance">$0</h3>
+          <span id="balanceCaption">Net position this month</span>
+        </article>
+        <article class="summary-card">
+          <p>Total Income</p>
+          <h3 id="totalIncome">$0</h3>
+          <span id="incomeCaption">Across visible transactions</span>
+        </article>
+        <article class="summary-card">
+          <p>Total Expenses</p>
+          <h3 id="totalExpenses">$0</h3>
+          <span id="expenseCaption">Across visible transactions</span>
+        </article>
+        <article class="summary-card highlight-card">
+          <p>Savings Rate</p>
+          <h3 id="savingsRate">0%</h3>
+          <span id="savingsCaption">Income kept after expenses</span>
+        </article>
+      </section>
+
+      <section class="chart-layout">
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Trend</p>
+              <h3>Balance Trend</h3>
+            </div>
+            <span class="panel-tag">Time based view</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart" width="640" height="280" aria-label="Balance trend chart"></canvas>
+            <div id="trendEmpty" class="chart-empty hidden">No data available for the current filters.</div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Breakdown</p>
+              <h3>Spending by Category</h3>
+            </div>
+            <span class="panel-tag">Categorical view</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="categoryChart" width="640" height="280" aria-label="Spending breakdown chart"></canvas>
+            <div id="categoryEmpty" class="chart-empty hidden">No expense categories match the current filters.</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="insights-grid">
+        <article class="panel insight-panel">
+          <p class="panel-kicker">Insight 01</p>
+          <h3>Highest Spending Category</h3>
+          <p id="highestSpending" class="insight-value">No data</p>
+          <p id="highestSpendingDetail" class="insight-copy">Add expense records to reveal category concentration.</p>
+        </article>
+        <article class="panel insight-panel">
+          <p class="panel-kicker">Insight 02</p>
+          <h3>Monthly Comparison</h3>
+          <p id="monthlyComparison" class="insight-value">No data</p>
+          <p id="monthlyComparisonDetail" class="insight-copy">Compare this month and last month once transactions are available.</p>
+        </article>
+        <article class="panel insight-panel">
+          <p class="panel-kicker">Insight 03</p>
+          <h3>Observation</h3>
+          <p id="smartObservation" class="insight-value">Stable overview</p>
+          <p id="smartObservationDetail" class="insight-copy">The dashboard will summarize useful signals here.</p>
+        </article>
+      </section>
+
+      <section class="panel transaction-panel">
+        <div class="panel-head transaction-head">
+          <div>
+            <p class="panel-kicker">Transactions</p>
+            <h3>Activity Ledger</h3>
+          </div>
+          <div class="transaction-tools">
+            <input id="searchInput" class="input-control" type="search" placeholder="Search category or note">
+            <select id="typeFilter" class="input-control">
+              <option value="all">All Types</option>
+              <option value="income">Income</option>
+              <option value="expense">Expense</option>
+            </select>
+            <select id="categoryFilter" class="input-control">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="sortSelect" class="input-control">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="amount-desc">Highest Amount</option>
+              <option value="amount-asc">Lowest Amount</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Note</th>
+                <th>Amount</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionTableBody"></tbody>
+          </table>
+          <div id="tableEmpty" class="table-empty hidden">
+            No transactions match the selected filters. Try clearing filters or resetting the sample data.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalOverlay" class="modal-overlay hidden" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <div>
+          <p class="panel-kicker">Admin Controls</p>
+          <h3 id="modalTitle">Add Transaction</h3>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close form">&times;</button>
+      </div>
+
+      <form id="transactionForm" class="transaction-form">
+        <input type="hidden" id="transactionId">
+
+        <label>
+          <span class="field-label">Date</span>
+          <input id="transactionDate" class="input-control" type="date" required>
+        </label>
+
+        <label>
+          <span class="field-label">Amount</span>
+          <input id="transactionAmount" class="input-control" type="number" min="0.01" step="0.01" placeholder="0.00" required>
+        </label>
+
+        <label>
+          <span class="field-label">Category</span>
+          <input id="transactionCategory" class="input-control" type="text" placeholder="Salary, Food, Rent..." required>
+        </label>
+
+        <label>
+          <span class="field-label">Type</span>
+          <select id="transactionType" class="input-control" required>
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+        </label>
+
+        <label class="full-span">
+          <span class="field-label">Note</span>
+          <input id="transactionNote" class="input-control" type="text" placeholder="Optional transaction note">
+        </label>
+
+        <div class="modal-actions">
+          <button type="button" id="cancelModalBtn" class="action-btn ghost">Cancel</button>
+          <button type="submit" class="action-btn primary">Save Transaction</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
